@@ -344,6 +344,9 @@ template <> void Converter<Constant>::operator()(xml_h e) const {
     string nam = constant.attr<string>(_U(name));
     string val = constant.attr<string>(_U(value));
     string typ = constant.hasAttr(_U(type)) ? constant.attr<string>(_U(type)) : "number";
+
+    std::cout << "YYY DEFINE " << nam << '=' << val << '=' << typ << '\n';
+
     Constant c(nam, val, typ);
     _toDictionary(nam, val, typ);
     description.addConstant(c);

@@ -702,6 +702,7 @@ Evaluator::Object::~Object() {
 
 //---------------------------------------------------------------------------
 Evaluator::Object::EvalStatus Evaluator::Object::evaluate(const char * expression) const {
+  std::cout << "XXX DUMPEVAL " << expression << '\n';
   EvalStatus s;
   if (expression != 0) {
     Struct::ReadLock guard(imp);
