@@ -22,10 +22,48 @@
 #include <climits>
 #include <cstring>
 #include <cstdio>
+#include <string>
+#include <map>
+#include <vector>
+#include <fstream>
 
 #if !defined(WIN32) && !defined(__ICC)
 #include "cxxabi.h"
 #endif
+
+
+struct ExpressionDumper {
+
+  std::vector<std::string> variables;
+  std::map<std::string, std::string> expressions;
+
+  void add(const std::string& name, const std::string& value) {
+    variables.push_back(name);
+    expressions[name] = value;
+  }
+
+  ~ExpressionDumper() {
+    std::string filename{"detector_expressions.json"};
+    std::cout << "========================================== Dumping all expressions to: "  << filename << '\n';
+    std::ofstream f(filename);
+    f << "[" << '\n';
+    std::vector<std::string>::size_type i{1};
+    for(const auto& v: variables) {
+      std::string expr{expressions[v]};
+      expr.erase( std::remove(expr.begin(), expr.end(), '\r'), expr.end() );
+      expr.erase( std::remove(expr.begin(), expr.end(), '\n'), expr.end() );
+      expr.erase( std::remove(expr.begin(), expr.end(), '\t'), expr.end() );
+      std::cout << "===" << expr << "==========\n";
+      f << "[\"" << v << "\", \"" << expr << "\"]";
+      if (i < variables.size()) {
+        f << ",";
+      }
+      f << '\n';
+      i++;
+    }
+    f << '\n' << ']' << '\n';
+  }
+};
 
 namespace dd4hep {
   dd4hep::tools::Evaluator& evaluator();
@@ -33,6 +71,7 @@ namespace dd4hep {
 
 namespace {
   const dd4hep::tools::Evaluator& eval(dd4hep::evaluator());
+  ExpressionDumper expression_dumper;
 }
 
 using namespace std;
@@ -250,6 +289,7 @@ namespace dd4hep  {
       return;
     }
     else  {
+      expression_dumper.add(name, value);
       int status;
       stringstream err;
       string n = name, v = value;
